@@ -10,7 +10,7 @@
    * Defaults (section 6 of the spec)
    * ------------------------------------------------------------------ */
   var DEFAULTS = {
-    speed: 1.12,
+    speed: 1.25,
     glow: 1,
     timeline: {
       intro: 0.6, scan: 2.8, discoverHold: 0.75,
