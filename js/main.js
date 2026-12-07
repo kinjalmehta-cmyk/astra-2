@@ -222,12 +222,72 @@
     els.forEach(function (e) { io.observe(e); });
   }
 
+  /* ---------- Trust cards: a brief pixel "signal" on hover ---------- */
+  function initCardPixels() {
+    if (reduced) return;
+    var P = 5, SQ = 2, LIFE = 1150;                // grid pitch, square size (CSS px), sweep length (ms)
+    var tones = [[97, 140, 251], [59, 123, 255], [143, 176, 255], [196, 212, 255]];
+    doc.querySelectorAll('.tcard').forEach(function (card) {
+      var cv = null, ctx, px = [], w = 0, h = 0, dpr = 1, raf = 0, t0 = 0, hideT = 0;
+
+      function setup(ox, oy) {
+        if (!cv) { cv = doc.createElement('canvas'); cv.className = 'tcard__px'; cv.setAttribute('aria-hidden', 'true'); card.insertBefore(cv, card.firstChild); ctx = cv.getContext('2d'); }
+        w = card.clientWidth; h = card.clientHeight; dpr = Math.min(2, window.devicePixelRatio || 1);
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        var cols = Math.floor(w / P), rows = Math.floor(h / P), far = Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)) || 1;
+        px = [];
+        for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+          if (Math.random() > 0.34) continue;     // sparse: only some cells light up
+          var cx = x * P + P / 2, cy = y * P + P / 2, r = Math.random();
+          px.push({
+            x: x * P + (P - SQ) / 2, y: y * P + (P - SQ) / 2,
+            d: Math.hypot(cx - ox, cy - oy) / far * 520 + Math.random() * 260,   // wave from the cursor + jitter
+            l: 260 + Math.random() * 320,                                       // lifetime
+            a: 0.1 + Math.pow(Math.random(), 2.2) * 0.4,                        // mostly faint, few brighter
+            c: tones[r < 0.55 ? 0 : r < 0.85 ? 1 : r < 0.97 ? 2 : 3]
+          });
+        }
+      }
+
+      function draw(now) {
+        var t = now - t0, alive = false;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < px.length; i++) {
+          var p = px[i], k = (t - p.d) / p.l;
+          if (k < 0) { alive = true; continue; }
+          if (k >= 1) continue;
+          alive = true;
+          var e = k < 0.25 ? k / 0.25 : 1 - (k - 0.25) / 0.75;               // quick rise, soft dissolve
+          ctx.fillStyle = 'rgba(' + p.c[0] + ',' + p.c[1] + ',' + p.c[2] + ',' + (p.a * e * e).toFixed(3) + ')';
+          ctx.fillRect(p.x, p.y, SQ, SQ);
+        }
+        raf = alive && t < LIFE + 400 ? requestAnimationFrame(draw) : (ctx.clearRect(0, 0, w, h), 0);
+      }
+
+      function stop() { cancelAnimationFrame(raf); raf = 0; if (ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); } }
+
+      card.addEventListener('pointerenter', function (ev) {
+        clearTimeout(hideT); stop();
+        var r = card.getBoundingClientRect();
+        setup(ev.clientX - r.left, ev.clientY - r.top);
+        cv.classList.add('is-on');
+        t0 = performance.now(); raf = requestAnimationFrame(draw);
+      });
+      card.addEventListener('pointerleave', function () {
+        if (!cv) return;
+        cv.classList.remove('is-on');                 // fade out, then clear so the next hover starts fresh
+        clearTimeout(hideT); hideT = setTimeout(stop, 320);
+      });
+    });
+  }
+
   /* ---------- Intro sequence (once per page load) ---------- */
   function intro() {
     splitHeadline();
     buildRails();
     initNav();
     initReveals();
+    initCardPixels();
     mountHero();
 
     var fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();

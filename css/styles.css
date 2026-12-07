@@ -368,6 +368,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 .tcard::after { content: ""; position: absolute; inset: -1.5px; border: 1.5px solid transparent; pointer-events: none; transition: border-color .35s var(--ease); z-index: 1; }
 .tcard:hover { background: #11121e; z-index: 2; }
 .tcard:hover::after { border-color: rgba(97, 140, 251, .45); box-shadow: 0 18px 50px -18px rgba(59, 123, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .04); }
+.tcard__px { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .3s var(--ease); }
+.tcard__px.is-on { opacity: 1; transition-duration: .12s; }
+.tcard__icon, .tcard__body { position: relative; z-index: 1; }
 .tcard__icon { width: 56px; height: 56px; flex: none; transition: transform .45s var(--ease); }
 .tcard:hover .tcard__icon { transform: translateY(-2px); }
 .tcard__icon img { width: 56px; height: 56px; object-fit: cover; border-radius: 50%; }
