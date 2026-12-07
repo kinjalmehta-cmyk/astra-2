@@ -191,6 +191,8 @@
     var fC, fW, fT, colors = {}, atlas = null, cellPx = 0;
     var N = 0, gx, gy, gu, gv, ga, gc, gf, gpass, tint, avoidRects = [], maskData = null, glyphData = null;
     var checkImg = null;
+    // entrance: glyphs are uncovered left→right once; rv = -1 means hidden, 0..1 progress, 2 done
+    var rv = opts.hidden && !reduced ? -1 : 2, rvStart = 0, rvDur = 2.4, rvDone = null, gj = null;
 
     function setColors() {
       for (var k in cfg.colors) colors[k] = hex(cfg.colors[k]);
@@ -551,14 +553,33 @@
       var bAmp = 1.6 * sy * breathe, wt = wall;
       ctx.imageSmoothingEnabled = true;
       var drawn = cellPx / dpr;
+      // entrance reveal: a soft, slightly ragged front sweeps left→right across the band
+      var revealing = rv < 2, front = 0, EDGE = 0.11, JIT = 0.05, edgeRow = (CH.indexOf('discover') + 1) * cp, step = (wall * 22) | 0;
+      if (revealing) {
+        if (rv < 0) { ctx.globalAlpha = 1; return; }
+        front = smooth(rv) * (1 + EDGE + JIT);
+        if (!gj || gj.length !== N) { gj = new Float32Array(N); for (i = 0; i < N; i++) { var hs = Math.sin(i * 12.9898 + 4.1) * 43758.5453; gj[i] = hs - Math.floor(hs); } }
+      }
       for (i = 0; i < N; i++) {
         var maxT = 0;
         for (k = 0; k < CH.length; k++) { var tv = tint[k * N + i]; if (tv > maxT) maxT = tv; }
-        var a0 = ga[i] * (1 - 0.65 * maxT);
+        var a0 = ga[i] * (1 - 0.65 * maxT), m = 1, bit = gc[i];
+        if (revealing) {
+          m = clamp((front - gu[i] - gj[i] * JIT) / EDGE, 0, 1);
+          if (m <= 0) continue;
+          if (m < 0.55) bit = (i * 7 + step) & 1;          // digits still "resolving" at the front
+          a0 *= m;
+        }
         if (a0 < 0.01) continue;
         var yy = gy[i] + (bAmp ? bAmp * Math.sin(wt * 0.9 + gu[i] * 7.5 + gv[i] * 0.6) : 0);
         ctx.globalAlpha = a0;
-        ctx.drawImage(atlas, (gc[i] + 2 * gf[i]) * cp, 0, cp, cp, gx[i] - drawn / 2, yy - drawn / 2, drawn, drawn);
+        ctx.drawImage(atlas, (bit + 2 * gf[i]) * cp, 0, cp, cp, gx[i] - drawn / 2, yy - drawn / 2, drawn, drawn);
+        if (revealing && m < 1) {                         // faint blue leading edge
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.min(1, 4 * m * (1 - m) * 0.5 * Math.max(ga[i], 0.18));
+          ctx.drawImage(atlas, (bit + 2 * gf[i]) * cp, edgeRow, cp, cp, gx[i] - drawn / 2, yy - drawn / 2, drawn, drawn);
+          ctx.globalCompositeOperation = 'source-over';
+        }
       }
       /* ---- glyph tint pass (additive) ---- */
       ctx.globalCompositeOperation = 'lighter';
@@ -928,12 +949,16 @@
       var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       wall += dt;
+      if (rv >= 0 && rv < 2) {
+        rv = Math.min(1, (wall - rvStart) / rvDur);
+        if (rv >= 1) { rv = 2; var cb = rvDone; rvDone = null; if (cb) cb(); }
+      }
       if (playing) { t += dt * cfg.speed; if (t >= tl.total) t -= tl.total; }
       if (heroVisible) render(); else emitStage();
       schedule();
     }
     function schedule() {
-      if (!raf && !destroyed && visible && !document.hidden && (playing || (!reduced && cfg.landscape.breathe))) raf = root.requestAnimationFrame(tick);
+      if (!raf && !destroyed && visible && !document.hidden && (playing || (rv >= 0 && rv < 2) || (!reduced && cfg.landscape.breathe))) raf = root.requestAnimationFrame(tick);
     }
     function onVis() { last = 0; schedule(); }
 
@@ -972,6 +997,12 @@
      * Controller
      * ------------------------------------------------------------------ */
     var api = {
+      // One-time entrance: uncover the glyphs left→right over `dur` seconds, then call `done`
+      reveal: function (dur, done) {
+        if (reduced || rv === 2) { if (done) done(); return api; }
+        rvDur = Math.max(0.3, dur || rvDur); rvStart = wall; rv = 0; rvDone = done || null;
+        last = 0; schedule(); return api;
+      },
       play: function () { if (reduced) return api; playing = true; last = 0; schedule(); return api; },
       pause: function () { playing = false; render(); return api; },
       seek: function (s) { playing = false; t = ((s % tl.total) + tl.total) % tl.total; render(); schedule(); return api; },

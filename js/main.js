@@ -194,6 +194,7 @@
       avoid: [hero.querySelector('.hero__title'), hero.querySelector('.hero__ctas')],
       observe: [doc.querySelector('.stages'), doc.querySelector('.dash')],
       autoplay: false,
+      hidden: true,
       config: { assets: { check: 'assets/icons/check-circle.svg' }, landscape: { mask: 'assets/img/landscape-mask.png', glyphs: 'assets/img/landscape-glyphs.json' } },
       onStage: function (index, progress, changed) {
         if (changed) { setTab(index); if (dashLive || reduced) applyStage(index, !reduced); }
@@ -299,7 +300,8 @@
         if (reduced) { enterDashboard(); dashLive = true; if (astra) applyStage(0, false); return; }
         // 1) nav → 2) headline words → 3) CTA → 4) link → 5) landscape fades in (CSS)
         // 6) agent + stage labels → 7) dashboard → 8) four-stage loop
-        setTimeout(function () { if (astra) astra.play(); }, 1150);
+        // 5) the landscape builds itself left→right, then the four-stage loop starts
+        setTimeout(function () { if (astra) astra.reveal(2.6, function () { astra.play(); }); }, 850);
         setTimeout(function () { if (astra) astra.relayout(); }, 1900); // headline words have settled
         var dashTimer = setTimeout(watchDash, 1250);
       });
