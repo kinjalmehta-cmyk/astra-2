@@ -34,10 +34,14 @@
     chip: { height: 22, radius: 2.75, fontSize: 9.6, letterSpacing: 0.3, padX: 11, marker: 5.5, markerGap: 4.1 },
     landscape: {
       charSize: 7.4, cell: 6.3, rows: 22, alpha: 0.62, flicker: 0.0035, breathe: 1, avoidDim: 0.18,
-      center: [[0, 100], [0.16, 104], [0.33, 126], [0.47, 166], [0.6, 228], [0.78, 224], [1, 212]],
-      width: [[0, 82], [0.28, 74], [0.5, 66], [0.72, 96], [1, 124]],
-      twist: [[0, 0], [0.14, 0.03], [0.34, 0.34], [0.5, 0.5], [0.6, 0.6], [0.8, 0.84], [1, 1]],
-      skew: 0.3, tilt: 0.26, seed: 7
+      // Curves fitted to the reference landscape artwork (1200 × 340 reference space)
+      center: [[0, 83], [0.04, 66.5], [0.08, 58], [0.12, 51], [0.16, 49], [0.2, 46], [0.24, 48.5], [0.28, 54], [0.32, 74], [0.36, 100], [0.4, 125], [0.44, 148], [0.48, 167.5], [0.52, 190], [0.56, 213], [0.6, 233.5], [0.64, 230], [0.72, 227], [0.8, 227], [0.88, 219], [0.96, 212], [1, 210]],
+      width: [[0, 83], [0.12, 75], [0.2, 68], [0.28, 62], [0.36, 58], [0.48, 56], [0.56, 60], [0.6, 63], [0.68, 72], [0.8, 100], [0.96, 128], [1, 130]],
+      twist: [[0, 0], [0.04, 0.18], [0.08, 0.23], [0.12, 0.27], [0.2, 0.35], [0.24, 0.39], [0.28, 0.445], [0.32, 0.57], [0.36, 0.656], [0.4, 0.82], [0.44, 0.9], [0.48, 1], [0.52, 1.15], [0.56, 1.275], [0.6, 1.36], [0.625, 1.5], [0.68, 1.82], [0.72, 1.89], [0.8, 1.95], [0.96, 2], [1, 2]],
+      skew: 0, tilt: 0, seed: 7,
+      // Optional occupancy mask (the reference artwork's alpha). Glyphs sit on a regular screen grid
+      // (colPitch × rowPitch, in a 1500px-wide reference) wherever the mask is set.
+      mask: null, glyphs: null, colPitch: 6.6, rowPitch: 7, maskThreshold: 52, flipFrom: 0.63
     },
     anchors: {
       scanFrom: 0, scanTo: 0.25,
@@ -185,7 +189,7 @@
     // layout state
     var W = 0, H = 0, dpr = 1, box = { x: 0, y: 0, w: 1, h: 1 }, sx = 1, sy = 1, so = 1, gs = 1, cs = 1;
     var fC, fW, fT, colors = {}, atlas = null, cellPx = 0;
-    var N = 0, gx, gy, gu, gv, ga, gc, gpass, tint, avoidRects = [];
+    var N = 0, gx, gy, gu, gv, ga, gc, gf, gpass, tint, avoidRects = [], maskData = null, glyphData = null;
     var checkImg = null;
 
     function setColors() {
@@ -194,6 +198,36 @@
     }
 
     if (cfg.assets && cfg.assets.check) { checkImg = new Image(); checkImg.src = cfg.assets.check; }
+    function loadMask(src) {
+      if (!src) { maskData = null; return; }
+      var img = new Image();
+      img.onload = function () {
+        if (destroyed) return;
+        var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        var x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        var px = x.getImageData(0, 0, c.width, c.height).data, d = new Uint8Array(c.width * c.height);
+        for (var i = 0; i < d.length; i++) d[i] = Math.max(px[i * 4 + 3] < 255 ? px[i * 4 + 3] : px[i * 4]);
+        maskData = { w: c.width, h: c.height, d: d };
+        layout();
+      };
+      img.src = src;
+    }
+
+    // Exact glyph positions traced from the reference artwork (rows of delta-encoded x*10, bit and intensity strings)
+    function loadGlyphs(src) {
+      if (!src || !root.fetch) return;
+      fetch(src).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || destroyed) return;
+        var n = 0; j.rows.forEach(function (r) { n += r[0].length; });
+        var x = new Float32Array(n), row = new Uint16Array(n), bit = new Uint8Array(n), it = new Uint8Array(n), k = 0;
+        j.rows.forEach(function (r, ri) {
+          var p = 0;
+          for (var q = 0; q < r[0].length; q++) { p += r[0][q]; x[k] = p / 10; row[k] = ri; bit[k] = +r[1][q]; it[k] = +r[2][q]; k++; }
+        });
+        glyphData = { w: j.w, h: j.h, pitch: j.rowPitch, off: j.rowOffset, n: n, x: x, row: row, bit: bit, it: it };
+        layout();
+      }).catch(function () { });
+    }
 
     /* ---------- geometry ---------- */
     function frame(u) {
@@ -219,7 +253,7 @@
       box = { x: ar.left - hr.left, y: ar.top - hr.top, w: Math.max(1, ar.width), h: Math.max(1, ar.height) };
       sx = box.w / 1200; sy = box.h / 340;
       so = Math.max(sx, Math.sqrt(sx * sy));
-      gs = clamp(sx, 0.8, 1.3);
+      gs = clamp(box.w / 1500, 0.8, 1.3);
       cs = clamp(sx * 1.148, 9 / cfg.chip.fontSize, 1.6);
 
       var L = cfg.landscape;
@@ -239,14 +273,76 @@
       render();
     }
 
+    function passTime(x) {
+      var A = cfg.anchors, rel = ((x - box.x) / box.w - A.scanFrom) / (A.scanTo - A.scanFrom);
+      return rel >= 0 && rel <= 1 ? tl.scanStart + cfg.timeline.scan * easeInv(easeInOut, rel) : -1;
+    }
+
+    // Regular screen grid sampled against the reference artwork: crisp horizontal rows like the design
+    function buildFromMask() {
+      var L = cfg.landscape, R = rng(L.seed), M = maskData;
+      var cp = Math.max(4.6, L.colPitch * box.w / 1500);
+      var rp = Math.max(L.charSize * gs * 0.95, L.rowPitch * box.h / 414);
+      var cols = Math.floor(box.w / cp), rows = Math.floor(box.h / rp);
+      var cap = cols * rows;
+      gx = new Float32Array(cap); gy = new Float32Array(cap); gu = new Float32Array(cap); gv = new Float32Array(cap);
+      ga = new Float32Array(cap); gc = new Uint8Array(cap); gf = new Uint8Array(cap); gpass = new Float32Array(cap);
+      var n = 0;
+      for (var i = 0; i < cols; i++) {
+        var x = box.x + (i + 0.5) * cp, u = (x - box.x) / box.w, f = frame(u);
+        // sample the central part of this cell's footprint in the mask
+        var mx0 = clamp(Math.floor((x - cp * 0.38 - box.x) / box.w * M.w), 0, M.w - 1);
+        var mx1 = clamp(Math.ceil((x + cp * 0.38 - box.x) / box.w * M.w), mx0 + 1, M.w);
+        for (var j = 0; j < rows; j++) {
+          var y = box.y + (j + 0.5) * rp;
+          var my0 = clamp(Math.floor((y - rp * 0.38 - box.y) / box.h * M.h), 0, M.h - 1);
+          var my1 = clamp(Math.ceil((y + rp * 0.38 - box.y) / box.h * M.h), my0 + 1, M.h);
+          var a = 0, sum = 0, cnt = 0;
+          for (var yy = my0; yy < my1; yy++) for (var xx = mx0; xx < mx1; xx++) { var dv = M.d[yy * M.w + xx]; sum += dv; cnt++; if (dv > a) a = dv; }
+          var cover = sum / cnt;
+          var r1 = R(), r2 = R();
+          if (cover < L.maskThreshold) continue;
+          gu[n] = u; gx[n] = x; gy[n] = y;
+          gv[n] = Math.abs(f.ky) > 0.5 ? clamp((y - f.y) / f.ky, -1.2, 1.2) : 0;
+          ga[n] = Math.min(1, L.alpha * 1.4 * (0.6 + 0.4 * (a / 255)) * (0.85 + 0.15 * r2)) * avoidFactor(x, y);
+          gc[n] = r1 < 0.5 ? 0 : 1;
+          gf[n] = u > L.flipFrom && f.ky > 0 && y < f.y ? 1 : 0;   // far side of the twisted band: glyphs read flipped
+          gpass[n] = passTime(x);
+          n++;
+        }
+      }
+      N = n;
+      tint = new Float32Array(CH.length * N);
+    }
+
+    // Glyph-for-glyph copy of the reference when the band is large enough to show it at its native pitch
+    function buildFromGlyphs() {
+      var L = cfg.landscape, G = glyphData, R = rng(L.seed), kx = box.w / G.w, ky = box.h / G.h;
+      gx = new Float32Array(G.n); gy = new Float32Array(G.n); gu = new Float32Array(G.n); gv = new Float32Array(G.n);
+      ga = new Float32Array(G.n); gc = new Uint8Array(G.n); gf = new Uint8Array(G.n); gpass = new Float32Array(G.n);
+      for (var i = 0; i < G.n; i++) {
+        var x = box.x + G.x[i] * kx, y = box.y + (G.off + G.row[i] * G.pitch) * ky, u = G.x[i] / G.w, f = frame(u);
+        gu[i] = u; gx[i] = x; gy[i] = y;
+        gv[i] = Math.abs(f.ky) > 0.5 ? clamp((y - f.y) / f.ky, -1.2, 1.2) : 0;
+        ga[i] = Math.min(1, L.alpha * 1.4 * (0.55 + 0.45 * G.it[i] / 9) * (0.88 + 0.12 * R())) * avoidFactor(x, y);
+        gc[i] = G.bit[i];
+        gf[i] = u > L.flipFrom && f.ky > 0 && y < f.y ? 1 : 0;
+        gpass[i] = passTime(x);
+      }
+      N = G.n;
+      tint = new Float32Array(CH.length * N);
+    }
+
     function buildGlyphs() {
+      if (glyphData && box.w * glyphData.pitch / glyphData.w >= 3.8) return buildFromGlyphs();
+      if (maskData) return buildFromMask();
       var L = cfg.landscape, R = rng(L.seed);
       var cell = L.cell * gs;
       var cols = Math.max(20, Math.round(box.w / cell));
       var rows = Math.max(8, Math.min(L.rows, Math.round((2 * fW(0) * sy) / (cell * 0.95))));
       var cap = cols * rows;
       gx = new Float32Array(cap); gy = new Float32Array(cap); gu = new Float32Array(cap); gv = new Float32Array(cap);
-      ga = new Float32Array(cap); gc = new Uint8Array(cap); gpass = new Float32Array(cap);
+      ga = new Float32Array(cap); gc = new Uint8Array(cap); gf = new Uint8Array(cap); gpass = new Float32Array(cap);
       // coarse noise for ragged holes
       var NX = 48, NY = 8, noise = new Float32Array((NX + 1) * (NY + 1));
       for (var q = 0; q < noise.length; q++) noise[q] = R();
@@ -303,14 +399,19 @@
       cellPx = Math.ceil(size * dpr * 1.5);
       var list = [colors.char].concat(CH.map(function (k) { return colors[k]; }));
       atlas = document.createElement('canvas');
-      atlas.width = cellPx * 2; atlas.height = cellPx * list.length;
+      atlas.width = cellPx * 4; atlas.height = cellPx * list.length;
       var a = atlas.getContext('2d');
       a.font = (size * dpr).toFixed(2) + 'px ' + cfg.fonts.mono;
       a.textAlign = 'center'; a.textBaseline = 'middle';
+      a.lineWidth = Math.max(0.4, 0.3 * dpr * gs); a.lineJoin = 'round';
       for (var r = 0; r < list.length; r++) {
-        a.fillStyle = rgba(list[r], 1);
-        a.fillText('0', cellPx * 0.5, cellPx * (r + 0.5));
-        a.fillText('1', cellPx * 1.5, cellPx * (r + 0.5));
+        a.fillStyle = rgba(list[r], 1); a.strokeStyle = rgba(list[r], 1);
+        a.fillText('0', cellPx * 0.5, cellPx * (r + 0.5)); a.strokeText('0', cellPx * 0.5, cellPx * (r + 0.5));
+        a.fillText('1', cellPx * 1.5, cellPx * (r + 0.5)); a.strokeText('1', cellPx * 1.5, cellPx * (r + 0.5));
+        a.save(); a.translate(0, cellPx * (r + 0.5)); a.scale(1, -1);
+        a.fillText('0', cellPx * 2.5, 0); a.strokeText('0', cellPx * 2.5, 0);
+        a.fillText('1', cellPx * 3.5, 0); a.strokeText('1', cellPx * 3.5, 0);
+        a.restore();
       }
     }
 
@@ -457,7 +558,7 @@
         if (a0 < 0.01) continue;
         var yy = gy[i] + (bAmp ? bAmp * Math.sin(wt * 0.9 + gu[i] * 7.5 + gv[i] * 0.6) : 0);
         ctx.globalAlpha = a0;
-        ctx.drawImage(atlas, gc[i] * cp, 0, cp, cp, gx[i] - drawn / 2, yy - drawn / 2, drawn, drawn);
+        ctx.drawImage(atlas, (gc[i] + 2 * gf[i]) * cp, 0, cp, cp, gx[i] - drawn / 2, yy - drawn / 2, drawn, drawn);
       }
       /* ---- glyph tint pass (additive) ---- */
       ctx.globalCompositeOperation = 'lighter';
@@ -468,7 +569,7 @@
           if (tv2 < 0.02) continue;
           var yy2 = gy[i] + (bAmp ? bAmp * Math.sin(wt * 0.9 + gu[i] * 7.5 + gv[i] * 0.6) : 0);
           ctx.globalAlpha = Math.min(1, tv2 * Math.max(ga[i], 0.18) * 1.7);
-          ctx.drawImage(atlas, gc[i] * cp, row, cp, cp, gx[i] - drawn / 2, yy2 - drawn / 2, drawn, drawn);
+          ctx.drawImage(atlas, (gc[i] + 2 * gf[i]) * cp, row, cp, cp, gx[i] - drawn / 2, yy2 - drawn / 2, drawn, drawn);
         }
       }
       ctx.globalCompositeOperation = 'source-over';
@@ -861,6 +962,8 @@
 
     setColors();
     layout();
+    loadMask(cfg.landscape.mask);
+    loadGlyphs(cfg.landscape.glyphs);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!destroyed) { buildAtlas(); render(); } });
     if (reduced) { t = cfg.reducedMotionTime == null ? tl.verifyEnd : cfg.reducedMotionTime; render(); }
     schedule();

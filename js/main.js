@@ -194,7 +194,7 @@
       avoid: [hero.querySelector('.hero__title'), hero.querySelector('.hero__ctas')],
       observe: [doc.querySelector('.stages'), doc.querySelector('.dash')],
       autoplay: false,
-      config: { assets: { check: 'assets/icons/check-circle.svg' } },
+      config: { assets: { check: 'assets/icons/check-circle.svg' }, landscape: { mask: 'assets/img/landscape-mask.png', glyphs: 'assets/img/landscape-glyphs.json' } },
       onStage: function (index, progress, changed) {
         if (changed) { setTab(index); if (dashLive || reduced) applyStage(index, !reduced); }
         tabsWrap.style.setProperty('--p', progress.toFixed(3));
