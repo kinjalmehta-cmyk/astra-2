@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="280.188" height="113.379" viewBox="0 0 280.188 113.379" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Security grade area" clip-path="url(#clip0_0_7)">
+<path id="Vector" d="M2.60742 2.60547L277.583 26.0631V113.378H2.60742V2.60547Z" fill="url(#paint0_linear_0_7)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_7" x1="140.095" y1="2.60547" x2="140.095" y2="113.378" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2B2D4E"/>
+<stop offset="1" stop-color="#2B2D4E" stop-opacity="0.025"/>
+</linearGradient>
+<clipPath id="clip0_0_7">
+<rect width="280.188" height="113.379" fill="white"/>
+</clipPath>
+</defs>
+</svg>

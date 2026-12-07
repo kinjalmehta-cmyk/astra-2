@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Astra · #1 pentest platform for autonomous &amp; expert led pentests</title>
+  <meta name="description" content="Astra is the #1 pentest platform for autonomous and expert led pentests at machine speed. Discover, exploit, validate and fix vulnerabilities continuously.">
+  <meta name="theme-color" content="#0a0b16">
+  <link rel="preload" href="assets/fonts/switzer-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/switzer-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/switzer-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Decorative page frame: hatched side rails + dashed guides -->
+  <div class="rail rail--left" aria-hidden="true"><div class="rail__labels"></div></div>
+  <div class="rail rail--right" aria-hidden="true"><div class="rail__labels"></div></div>
+  <div class="guides" aria-hidden="true"></div>
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="site-header" data-intro="nav">
+    <div class="container header__inner">
+      <a class="logo" href="#" aria-label="Astra home"><span class="logo__mark"></span></a>
+
+      <nav class="nav" aria-label="Primary">
+        <ul class="nav__list">
+          <li class="nav__item has-menu">
+            <button class="nav__link nav__trigger" type="button" aria-expanded="false" aria-controls="menu-product">
+              Product <img class="nav__chev" src="assets/icons/chevron-down.svg" width="16" height="16" alt="">
+            </button>
+            <div class="menu" id="menu-product" role="menu">
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">Platform overview</span><span class="menu__desc">One place to discover, exploit, validate and fix</span></a>
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">Pentest (PTaaS)</span><span class="menu__desc">Autonomous and expert led pentests</span></a>
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">Web DAST</span><span class="menu__desc">Continuous scanning for web apps</span></a>
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">API Security</span><span class="menu__desc">Discover and test every endpoint</span></a>
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">Cloud Security</span><span class="menu__desc">Misconfiguration and posture checks</span></a>
+            </div>
+          </li>
+          <li class="nav__item has-menu">
+            <button class="nav__link nav__trigger" type="button" aria-expanded="false" aria-controls="menu-pentest">
+              Pentest <img class="nav__chev" src="assets/icons/chevron-down.svg" width="16" height="16" alt="">
+            </button>
+            <div class="menu" id="menu-pentest" role="menu">
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">Web App Pentest</span><span class="menu__desc">OWASP Top 10 and business logic</span></a>
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">API Pentest</span><span class="menu__desc">REST, GraphQL and gRPC</span></a>
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">Mobile App Pentest</span><span class="menu__desc">iOS and Android</span></a>
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">Cloud Pentest</span><span class="menu__desc">AWS, Azure and GCP</span></a>
+              <a class="menu__item" role="menuitem" href="#"><span class="menu__title">Network Pentest</span><span class="menu__desc">External and internal infrastructure</span></a>
+            </div>
+          </li>
+          <li class="nav__item"><a class="nav__link" href="#">Pricing</a></li>
+          <li class="nav__item"><a class="nav__link" href="#">Customers</a></li>
+          <li class="nav__item"><a class="nav__link" href="#">Partners</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <a class="nav__link signin" href="#">Sign In</a>
+        <a class="btn btn--light btn--sm" href="#"><span class="btn__label">Speak to sales</span></a>
+        <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+      </div>
+    </div>
+
+    <span class="corner corner--bl" aria-hidden="true"></span><span class="corner corner--br" aria-hidden="true"></span>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <div class="container">
+        <details class="mm__group"><summary>Product <img src="assets/icons/chevron-down.svg" width="16" height="16" alt=""></summary>
+          <a href="#">Platform overview</a><a href="#">Pentest (PTaaS)</a><a href="#">Web DAST</a><a href="#">API Security</a><a href="#">Cloud Security</a>
+        </details>
+        <details class="mm__group"><summary>Pentest <img src="assets/icons/chevron-down.svg" width="16" height="16" alt=""></summary>
+          <a href="#">Web App Pentest</a><a href="#">API Pentest</a><a href="#">Mobile App Pentest</a><a href="#">Cloud Pentest</a><a href="#">Network Pentest</a>
+        </details>
+        <a class="mm__link" href="#">Pricing</a>
+        <a class="mm__link" href="#">Customers</a>
+        <a class="mm__link" href="#">Partners</a>
+        <a class="mm__link" href="#">Sign In</a>
+        <a class="btn btn--light" href="#"><span class="btn__label">Speak to sales</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================ HERO ============================ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="container hero__inner">
+        <div class="astra-area" data-astra-area></div>
+        <div class="hero__copy">
+          <h1 class="hero__title" id="hero-title" data-split>
+            <span class="hl">#1 pentest</span> platform for autonomous &amp; expert led pentests at machine speed.
+          </h1>
+          <div class="hero__ctas">
+            <a class="btn btn--primary" href="#" data-intro="cta"><span class="btn__label">Book a personalized demo</span></a>
+            <a class="text-link" href="#" data-intro="link">Start using in 3 minutes</a>
+          </div>
+        </div>
+      </div>
+      <span class="corner corner--bl" aria-hidden="true"></span><span class="corner corner--br" aria-hidden="true"></span>
+    </section>
+
+    <!-- ============================ PRODUCT DASHBOARD ============================ -->
+    <section class="product" aria-label="Astra platform preview">
+      <div class="container">
+        <div class="dash" data-intro="dash" data-stage="0">
+          <div class="dash__ui">
+            <aside class="dash__side" aria-label="Dashboard navigation (preview)">
+              <div class="side__brand"><span class="side__logo" aria-label="astra"></span><img src="assets/icons/search.svg" width="24" height="24" alt="" class="side__search"></div>
+              <div class="side__divider"></div>
+              <ul class="side__list">
+                <li class="side__item is-active"><span class="side__label"><img src="assets/icons/home.svg" alt="">Home</span><img class="side__chev" src="assets/icons/up.svg" alt=""></li>
+                <li class="side__item"><span class="side__label"><img src="assets/icons/pentest.svg" alt="">Pentest (PTaaS)</span><img class="side__chev" src="assets/icons/down.svg" alt=""></li>
+                <li class="side__item"><span class="side__label"><img src="assets/icons/web.svg" alt="">Web DAST</span><img class="side__chev" src="assets/icons/down.svg" alt=""></li>
+                <li class="side__item"><span class="side__label"><img src="assets/icons/api.svg" alt="">API Security</span><img class="side__chev" src="assets/icons/down.svg" alt=""></li>
+                <li class="side__item"><span class="side__label"><img src="assets/icons/cloud.svg" alt="">Cloud Security</span><img class="side__chev" src="assets/icons/down.svg" alt=""></li>
+                <li class="side__item"><span class="side__label"><img src="assets/icons/mobile.svg" alt="">Mobile Security</span><img class="side__chev" src="assets/icons/down.svg" alt=""></li>
+              </ul>
+              <div class="side__mgmt">
+                <div class="side__divider"></div>
+                <ul class="side__list side__list--mgmt">
+                  <li class="side__item"><span class="side__label"><img src="assets/icons/target.svg" alt="">Manage Targets</span><img class="side__chev" src="assets/icons/down-mgmt.svg" alt=""></li>
+                  <li class="side__item"><span class="side__label"><img src="assets/icons/shield.svg" alt="">Vulnerabilities</span><img class="side__chev" src="assets/icons/down-mgmt.svg" alt=""></li>
+                  <li class="side__item"><span class="side__label"><img src="assets/icons/report.svg" alt="">Reports</span><img class="side__chev" src="assets/icons/down-mgmt.svg" alt=""></li>
+                  <li class="side__item"><span class="side__label"><img src="assets/icons/trust.svg" alt="">Trust Center</span><img class="side__chev" src="assets/icons/down-mgmt.svg" alt=""></li>
+                  <li class="side__item"><span class="side__label"><img src="assets/icons/apps.svg" alt="">Integrations</span><img class="side__chev" src="assets/icons/down-mgmt.svg" alt=""></li>
+                </ul>
+              </div>
+            </aside>
+
+            <div class="dash__main">
+              <div class="dash__header dcard">
+                <h2 class="dash__title">Home</h2>
+                <div class="dash__actions">
+                  <span class="dash__settings" aria-hidden="true"></span>
+                  <a class="btn-scan" href="#">Start a Scan <img src="assets/icons/play.svg" width="18" height="18" alt=""></a>
+                </div>
+              </div>
+
+              <div class="metrics dcard">
+                <div class="metric">
+                  <div class="metric__label"><img src="assets/icons/find.svg" alt="">Open findings</div>
+                  <div class="metric__value" data-metric="findings">700</div>
+                </div>
+                <span class="metric__divider"></span>
+                <div class="metric">
+                  <div class="metric__label"><img class="spin-icon" src="assets/icons/running.svg" alt="">Still running</div>
+                  <div class="metric__value" data-metric="running">1</div>
+                </div>
+                <span class="metric__divider"></span>
+                <div class="metric">
+                  <div class="metric__label"><img src="assets/icons/grade.svg" alt="">Security grade</div>
+                  <div class="metric__value" data-metric="grade">D</div>
+                </div>
+              </div>
+
+              <div class="charts">
+                <div class="card dcard">
+                  <div class="card__head">
+                    <h3 class="card__title">Vulnerabilities Aging</h3>
+                    <div class="seg"><span class="seg__b">1m</span><span class="seg__b">3m</span><span class="seg__b is-on">6m</span><span class="seg__b seg__b--icon"><img src="assets/icons/calendar.svg" alt=""></span></div>
+                  </div>
+                  <svg class="chart chart--bars" viewBox="0 0 413 263.25" role="img" aria-label="Vulnerabilities aging bar chart">
+                    <g class="grid">
+                      <image href="assets/icons/gridline.svg" x="62.55" y="18.25" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline-2.svg" x="62.55" y="69.07" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline.svg" x="62.55" y="119.89" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline.svg" x="62.55" y="170.72" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline-2.svg" x="62.55" y="221.54" width="328.4" height="2.6"/>
+                    </g>
+                    <g class="axis" font-size="13.03" fill="#b0b0ab">
+                      <text x="31.28" y="24.5">220</text><text x="33.88" y="75.3">165</text><text x="35.19" y="126.1">110</text><text x="39.1" y="177">55</text><text x="46.91" y="227.8">0</text>
+                      <text x="175.93" y="247.4">Vulnerability Age</text>
+                      <text transform="translate(12.5 116.5) rotate(-90)" text-anchor="middle">Open Vulnerabilities</text>
+                    </g>
+                    <g class="bars">
+                      <g class="bar" style="--i:0"><rect class="bar__total" x="78.19" y="62.06" width="29.97" height="160.79" rx="5.21"/><rect class="bar__low" x="78.19" y="142.45" width="29.97" height="80.4" rx="5.21"/></g>
+                      <g class="bar" style="--i:1"><rect class="bar__total" x="132.93" y="97.17" width="29.97" height="125.68" rx="5.21"/><rect class="bar__low" x="132.93" y="160.01" width="29.97" height="62.84" rx="5.21"/></g>
+                      <g class="bar" style="--i:2"><rect class="bar__total" x="187.66" y="48.2" width="29.97" height="174.65" rx="5.21"/><rect class="bar__low" x="187.66" y="135.98" width="29.97" height="86.86" rx="5.21"/></g>
+                      <g class="bar" style="--i:3"><rect class="bar__total" x="242.39" y="25.09" width="29.97" height="197.76" rx="5.21"/><rect class="bar__low" x="242.39" y="123.97" width="29.97" height="98.88" rx="5.21"/></g>
+                      <g class="bar" style="--i:4"><rect class="bar__total" x="297.13" y="82.39" width="29.97" height="140.46" rx="5.21"/><rect class="bar__low" x="297.13" y="152.62" width="29.97" height="70.23" rx="5.21"/></g>
+                      <g class="bar" style="--i:5"><rect class="bar__total" x="351.86" y="149.84" width="29.97" height="73" rx="5.21"/><rect class="bar__low" x="351.86" y="185.88" width="29.97" height="36.96" rx="5.21"/></g>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="card dcard">
+                  <div class="card__head">
+                    <h3 class="card__title">Security Grade</h3>
+                    <div class="seg seg--wide">
+                      <span class="seg__b seg__b--drop">All <img src="assets/icons/down-sm.svg" alt=""></span>
+                      <span class="seg__group"><span class="seg__b is-on">1m</span><span class="seg__b">3m</span><span class="seg__b">6m</span><span class="seg__b seg__b--icon"><img src="assets/icons/calendar.svg" alt=""></span></span>
+                    </div>
+                  </div>
+                  <svg class="chart chart--line" viewBox="0 0 413 263.25" role="img" aria-label="Security grade trend">
+                    <defs>
+                      <linearGradient id="gradeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2D4E"/><stop offset="1" stop-color="#2B2D4E" stop-opacity="0.025"/></linearGradient>
+                      <clipPath id="gradeReveal"><rect class="grade-reveal" x="80" y="0" width="290" height="263"/></clipPath>
+                    </defs>
+                    <g class="grid">
+                      <image href="assets/icons/gridline.svg" x="62.55" y="32.58" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline-2.svg" x="62.55" y="74.28" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline.svg" x="62.55" y="115.98" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline.svg" x="62.55" y="157.69" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline-2.svg" x="62.55" y="199.39" width="328.4" height="2.6"/>
+                      <image href="assets/icons/gridline.svg" x="62.55" y="241.09" width="328.4" height="2.6"/>
+                    </g>
+                    <g class="axis" font-size="13.03" fill="#b0b0ab">
+                      <text x="20.85" y="38.9">A+</text><text x="29.97" y="80.6">A</text><text x="29.97" y="122.3">B</text><text x="28.67" y="164">C</text><text x="28.67" y="205.7">D</text><text x="31.28" y="247.4">E</text>
+                    </g>
+                    <g clip-path="url(#gradeReveal)">
+                      <path class="grade-area" d="M87.32 134.24 L362.29 157.69 V245.01 H87.32 Z" fill="url(#gradeFill)"/>
+                      <path class="grade-line" d="M87.32 134.24 L362.29 157.69" stroke="#3C407D" stroke-width="2.35" fill="none"/>
+                    </g>
+                    <circle class="grade-dot grade-dot--first" cx="87.32" cy="134.24" r="3.58" fill="#1C1C1B" stroke="#3C407D" stroke-width="1.95"/>
+                    <circle class="grade-dot grade-dot--last" cx="362.29" cy="157.69" r="3.58" fill="#1C1C1B" stroke="#3C407D" stroke-width="1.95"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="bottom-cards">
+                <div class="card card--cut dcard">
+                  <div class="card__head"><h3 class="card__title">Most Vulnerable Targets</h3></div>
+                  <div class="seg seg--wide seg--left">
+                    <span class="seg__b seg__b--drop">By Target <img src="assets/icons/down-sm-2.svg" alt=""></span>
+                    <span class="seg__group"><span class="seg__b is-on">1m</span><span class="seg__b">3m</span><span class="seg__b">6m</span><span class="seg__b seg__b--icon"><img src="assets/icons/calendar-2.svg" alt=""></span></span>
+                  </div>
+                  <div class="card__divider"></div>
+                </div>
+                <div class="card card--cut dcard">
+                  <div class="card__head">
+                    <div class="card__titlegroup"><h3 class="card__title">Recommended Security Actions</h3><span class="count" data-metric="actions">5</span></div>
+                    <span class="pct" data-metric="pct">100%</span>
+                  </div>
+                  <div class="progress"><span class="progress__bar"></span></div>
+                  <div class="card__divider"></div>
+                </div>
+              </div>
+            </div>
+            <span class="side__indicator" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="stages" role="tablist" aria-label="Pentest stages" data-intro="tabs">
+          <span class="stages__hl" aria-hidden="true"></span>
+          <span class="hline hline--top" aria-hidden="true"></span><span class="hline hline--bottom" aria-hidden="true"></span>
+          <span class="corner corner--l1" aria-hidden="true"></span><span class="corner corner--r1" aria-hidden="true"></span>
+          <span class="corner corner--l2" aria-hidden="true"></span><span class="corner corner--r2" aria-hidden="true"></span>
+          <button class="stage-tab is-on" role="tab" aria-selected="true" type="button"><span>Discover</span></button>
+          <button class="stage-tab" role="tab" aria-selected="false" type="button" tabindex="-1"><span>Exploit</span></button>
+          <button class="stage-tab" role="tab" aria-selected="false" type="button" tabindex="-1"><span>Valid</span></button>
+          <button class="stage-tab" role="tab" aria-selected="false" type="button" tabindex="-1"><span>Fix</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ TRUST ============================ -->
+    <section class="trust" aria-labelledby="trust-title">
+      <div class="container">
+        <h2 class="trust__title" id="trust-title" data-reveal>Security teams don’t trust easily. 1,200+ of&nbsp;them chose us for a reason.</h2>
+        <div class="trust__cards">
+          <article class="tcard" data-reveal="card" style="--d:0">
+            <div class="tcard__icon tcard__icon--astra"><span class="astra-a"></span></div>
+            <div class="tcard__body">
+              <h3 class="tcard__title">10+ Years</h3>
+              <p class="tcard__desc">Of deep-rooted, hands-on pentesting expertise and proven security experience.</p>
+            </div>
+          </article>
+          <article class="tcard" data-reveal="card" style="--d:1">
+            <div class="tcard__icon"><img src="assets/img/g2-badge.png" width="56" height="56" alt="G2"></div>
+            <div class="tcard__body">
+              <h3 class="tcard__title">G2 Leader</h3>
+              <p class="tcard__desc">in Penetration Testing &amp; Vulnerability Scanner Category, Fall 2026</p>
+            </div>
+          </article>
+          <article class="tcard" data-reveal="card" style="--d:2">
+            <div class="tcard__icon"><img src="assets/icons/owasp.svg" width="56" height="56" alt="OWASP"></div>
+            <div class="tcard__body">
+              <h3 class="tcard__title">OWASP APTS</h3>
+              <p class="tcard__desc">Biggest contributor to the Autonomous Penetration Testing Standard</p>
+            </div>
+          </article>
+          <span class="corner corner--tl" aria-hidden="true"></span><span class="corner corner--tr" aria-hidden="true"></span>
+          <span class="corner corner--bl" aria-hidden="true"></span><span class="corner corner--br" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/astra-hero-animation.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
