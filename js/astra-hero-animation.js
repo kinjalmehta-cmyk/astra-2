@@ -10,13 +10,13 @@
    * Defaults (section 6 of the spec)
    * ------------------------------------------------------------------ */
   var DEFAULTS = {
-    speed: 1,
+    speed: 1.12,
     glow: 1,
     timeline: {
-      intro: 0.6, scan: 2.8, discoverHold: 0.9,
-      toExploit: 1.3, attack: 2.4, exploitHold: 1.0,
-      toValidate: 1.3, verify: 3.4, validateHold: 0.7,
-      findingStagger: 0.45, findingTravel: 1.4, fixHold: 2.2,
+      intro: 0.6, scan: 2.8, discoverHold: 0.75,
+      toExploit: 1.3, attack: 2.4, exploitHold: 0.85,
+      toValidate: 1.3, verify: 3.4, validateHold: 0.6,
+      findingStagger: 0.45, findingTravel: 1.4, fixHold: 1.9,
       reset: 1.4
     },
     colors: {
@@ -669,6 +669,14 @@
       if (zoneAlpha > 0 && t >= tl.validateMove0) {
         ctx.save();
         ctx.globalAlpha = zoneAlpha;
+        // dark backdrop over the lit glyphs so the rows read clearly; the glow still shows through
+        var scrim = 0.72 * smooth(grow * 1.3);
+        if (scrim > 0) {
+          var sgr = ctx.createLinearGradient(0, zone.y, 0, zone.y + zone.h);
+          sgr.addColorStop(0, 'rgba(10,11,20,' + scrim.toFixed(3) + ')');
+          sgr.addColorStop(1, 'rgba(10,11,20,' + (scrim * 0.86).toFixed(3) + ')');
+          ctx.fillStyle = sgr; ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+        }
         ctx.strokeStyle = rgba(colors.validate, 0.95); ctx.lineWidth = 1;
         ctx.shadowColor = rgba(colors.validate, 0.45); ctx.shadowBlur = 10 * G * grow;
         ctx.strokeRect(Math.round(zone.x) + 0.5, Math.round(zone.y) + 0.5, Math.round(zone.w), Math.round(zone.h));
