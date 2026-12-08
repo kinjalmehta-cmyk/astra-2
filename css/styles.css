@@ -202,7 +202,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .hero > .corner, .site-header > .corner { position: absolute; bottom: -6px; }
 .corner--bl { left: calc(50% - var(--fw) / 2 - 5.25px); }
 .corner--br { left: calc(50% + var(--fw) / 2 - 5.25px); }
-.hero__inner { padding-top: 14px; }
+.hero__inner { padding-top: 34px; }
 .astra-area { aspect-ratio: 1200 / 340; pointer-events: none; }
 .hero__copy { margin-top: -13.6%; padding-left: calc(var(--fw) * 0.046); }
 .hero__title {

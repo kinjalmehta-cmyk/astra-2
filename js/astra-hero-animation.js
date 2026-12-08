@@ -47,14 +47,15 @@
       scanFrom: 0, scanTo: 0.25,
       discover: { u: 0.118, v: 0.5, dx: 14, dy: 0 },
       exploit: { u: 0.30, v: -1.3, dx: 0, dy: -6 },
+      // EXPLOIT targets: a tidy brick lattice (rows × cols) laid along the band's own direction between
+      // u0 and u1, each square snapped onto a real digit at layout. Row-major order, top row first.
+      lattice: { u0: 0.385, u1: 0.5, rows: 3, cols: 4, spread: 0.7 },
       targets: [
-        { u: 0.372, v: 0.35, dx: 0, dy: 0 }, { u: 0.391, v: -0.6, dx: 0, dy: 0 },
-        { u: 0.405, v: 0.8, dx: 0, dy: 0 }, { u: 0.422, v: -0.15, dx: 0, dy: 0 },
-        { u: 0.44, v: 0.62, dx: 0, dy: 0 }, { u: 0.458, v: -0.72, dx: 0, dy: 0 },
-        { u: 0.477, v: 0.22, dx: 0, dy: 0 }, { u: 0.501, v: -0.42, dx: 0, dy: 0 },
-        { u: 0.528, v: 0.3, dx: 0, dy: 0 }
+        { u: 0.38, v: -0.5, r: 0 }, { u: 0.40, v: -0.5, r: 0 }, { u: 0.42, v: -0.5, r: 0 }, { u: 0.44, v: -0.5, r: 0 },
+        { u: 0.39, v: 0, r: 1 }, { u: 0.41, v: 0, r: 1 }, { u: 0.43, v: 0, r: 1 }, { u: 0.45, v: 0, r: 1 },
+        { u: 0.40, v: 0.5, r: 2 }, { u: 0.42, v: 0.5, r: 2 }, { u: 0.44, v: 0.5, r: 2 }, { u: 0.46, v: 0.5, r: 2 }
       ],
-      focus: 8,
+      focus: 7,                 // right end of the middle row grows into the validation box
       box: { u: 0.632, v: 0, dx: 0, dy: 6, w: 190, h: 184 },
       fixTargets: [{ u: 0.765, v: 0.5 }, { u: 0.845, v: -0.45 }, { u: 0.9, v: 0.2 }],
       fixChip: { dx: 34, dy: -16 }
@@ -148,7 +149,7 @@
     tl.exploitMove0 = tl.scanEnd + T.discoverHold;
     tl.exploitMove1 = tl.exploitMove0 + T.toExploit;
     tl.attackStart = tl.exploitMove1 + 0.15;
-    tl.lineStagger = 0.18; tl.lineTravel = 0.34;
+    tl.lineStagger = 0.15; tl.lineTravel = 0.34;
     tl.attackEnd = tl.exploitMove1 + T.attack;
     tl.validateMove0 = tl.attackEnd + T.exploitHold;
     tl.validateMove1 = tl.validateMove0 + T.toValidate;
@@ -271,8 +272,42 @@
       });
 
       buildGlyphs();
+      placeTargets();
       buildAtlas();
       render();
+    }
+
+    // Targets given as a fraction across the band are measured against the glyphs actually drawn
+    var tgtPts = null;
+    function placeTargets() {
+      var A = cfg.anchors, Lt = A.lattice;
+      tgtPts = null;
+      if (!Lt || !N) return;
+      var win = Math.max(4, box.w * 0.007);
+      function slice(u) {               // centre and vertical extent of the drawn band at u
+        var x = box.x + u * box.w, lo = Infinity, hi = -Infinity, sum = 0, n = 0;
+        for (var i = 0; i < N; i++) if (Math.abs(gx[i] - x) < win) { var y = gy[i]; if (y < lo) lo = y; if (y > hi) hi = y; sum += y; n++; }
+        return n ? { x: x, y: (lo + hi) / 2, h: hi - lo } : null;
+      }
+      var s0 = slice(Lt.u0), s1 = slice(Lt.u1);
+      if (!s0 || !s1) return;
+      var ax = s1.x - s0.x, ay = s1.y - s0.y, len = Math.hypot(ax, ay) || 1;
+      ax /= len; ay /= len;
+      var px = -ay, py = ax;                                  // across the band
+      var hs = 0, hn = 0;
+      for (var q = 0; q <= 4; q++) { var sq = slice(Lt.u0 + (Lt.u1 - Lt.u0) * q / 4); if (sq) { hs += sq.h; hn++; } }
+      var thick = (hs / hn) * Math.abs(ax);                   // mean perpendicular thickness
+      var across = thick * Lt.spread / Math.max(1, Lt.rows - 1);
+      var step = len / (Lt.cols - 0.5);
+      var out = [];
+      for (var r = 0; r < Lt.rows; r++) for (var c = 0; c < Lt.cols; c++) {
+        var along = (c + (r % 2 ? 0.5 : 0)) * step, off = (r - (Lt.rows - 1) / 2) * across;
+        var x = s0.x + ax * along + px * off, y = s0.y + ay * along + py * off;
+        var best = -1, bd = Infinity;
+        for (var i = 0; i < N; i++) { var dx = gx[i] - x, dy = gy[i] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+        out.push(best >= 0 ? { x: gx[best], y: gy[best] } : { x: x, y: y });
+      }
+      if (out.length === A.targets.length) tgtPts = out;
     }
 
     function passTime(x) {
@@ -448,7 +483,7 @@
       /* ---- scene state ---- */
       var spot = pt({ u: A.discover.u, v: A.discover.v });
       var pDisc = pt(A.discover), pExp = pt(A.exploit);
-      var targets = A.targets.map(pt);
+      var targets = tgtPts || A.targets.map(pt);
       var focus = clamp(A.focus, 0, targets.length - 1);
       var bx = boxRect();
       var fixPts = A.fixTargets.map(pt);
@@ -621,7 +656,7 @@
         // neighbour links
         for (k = 0; k < targets.length - 1; k++) {
           var la = Math.min(hits[k], hits[k + 1]) * attackFade;
-          if (la <= 0) continue;
+          if (la <= 0 || (A.targets[k].r || 0) !== (A.targets[k + 1].r || 0)) continue;   // link along rows only
           ctx.strokeStyle = rgba(colors.exploit, 0.22 * la);
           ctx.beginPath(); ctx.moveTo(targets[k].x, targets[k].y); ctx.lineTo(targets[k + 1].x, targets[k + 1].y); ctx.stroke();
         }
